@@ -1,0 +1,50 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: require-approved-research-agent-release
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 30
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: supply-chain-lab
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchImageReferences:
+    - glob: ghcr.io/thi-ics/software-supply-chain-lab*
+  credentials:
+    secrets:
+      - ghcr-read
+  validationConfigurations:
+    mutateDigest: true
+    required: true
+    verifyDigest: true
+  attestors:
+    - name: approvedGitHubRelease
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/thi-ics/software-supply-chain-lab/.github/workflows/release.yml@refs/heads/main
+        ctlog:
+          url: https://rekor.sigstore.dev
+  attestations:
+    - name: releaseProvenance
+      intoto:
+        type: https://slsa.dev/provenance/v1
+  validations:
+    - expression: >-
+        images.containers.map(image,
+          verifyImageSignatures(image, [attestors.approvedGitHubRelease])).all(e, e > 0)
+      message: image must have a valid signature from the approved GitHub release workflow
+    - expression: >-
+        images.containers.map(image,
+          verifyAttestationSignatures(image, attestations.releaseProvenance,
+            [attestors.approvedGitHubRelease])).all(e, e > 0)
+      message: image must have SLSA build provenance from the approved GitHub release workflow
