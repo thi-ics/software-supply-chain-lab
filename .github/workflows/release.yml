@@ -33,7 +33,7 @@ jobs:
         run: uv sync --locked
 
       - name: Scan source files
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -42,7 +42,7 @@ jobs:
           exit-code: "0"
 
       - name: Scan build and deployment configuration
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
@@ -68,7 +68,7 @@ jobs:
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
 
       - name: Scan the published image
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: ${{ env.IMAGE }}@${{ steps.image.outputs.digest }}
@@ -85,7 +85,7 @@ jobs:
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
 
       - name: Create SPDX SBOM
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: ${{ env.IMAGE }}@${{ steps.image.outputs.digest }}
