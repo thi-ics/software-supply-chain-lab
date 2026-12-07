@@ -1,0 +1,9 @@
+[project]
+name = "research-agent-lab"
+version = "0.1.0"
+description = "Minimal Research Agent-shaped app for supply-chain lab integration checks"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[tool.uv]
+package = false
