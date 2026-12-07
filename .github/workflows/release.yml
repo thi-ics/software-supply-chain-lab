@@ -67,6 +67,14 @@ jobs:
           push: true
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
 
+      - name: Make the compatibility package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          gh api --method PATCH
+          "/orgs/${GITHUB_REPOSITORY_OWNER}/packages/container/software-supply-chain-lab/visibility"
+          --field visibility=public
+
       - name: Scan the published image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
